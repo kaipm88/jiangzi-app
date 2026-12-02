@@ -1,5 +1,5 @@
 // JiangZi v3.0 Offline Service Worker (Núi Thủy Mặc Edition)
-const CACHE_NAME = 'jiangzi-mobile-v3.0.0';
+const CACHE_NAME = 'jiangzi-mobile-v3.0.1';
 const CORE_ASSETS = [
   './',
   './index.html',

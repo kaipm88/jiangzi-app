@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="JiangZi">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.json">
@@ -541,14 +541,31 @@
     #py-seg-pill { width: calc((100% - 6px) / 4); }
     #font-seg-pill, #acc-seg-pill { width: calc((100% - 6px) / 2); }
 
-    html.is-mobile-app body { padding: 0 !important; }
+    html, body {
+      background-color: #F4F1EA;
+    }
+    html.is-mobile-app,
+    html.is-mobile-app body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
     html.is-mobile-app #app-wrapper {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
       max-width: 100% !important;
-      height: 100dvh !important;
-      max-height: 100dvh !important;
+      max-height: 100% !important;
       border: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
+    }
+    .ios-safe-journey-actions {
+      padding-bottom: calc(var(--safe-bottom) + 5.75rem) !important;
     }
 
     /* ================================================================= */
@@ -1130,7 +1147,7 @@
         </div>
 
         <!-- BOTTOM: 3 CLEAN QUICK ACTIONS WITH BRUSH ICONS INSIDE DARK PINE FOREGROUND -->
-        <div class="relative z-10 px-4 pb-[92px] pt-1 shrink-0">
+        <div class="ios-safe-journey-actions relative z-10 px-4 pb-[92px] pt-1 shrink-0">
           <div class="grid grid-cols-3 gap-2">
             <button onclick="openDailyQuestsSheet()" class="ios-press py-2 px-2 rounded-xl bg-white/[0.11] border border-white/[0.15] text-center text-[#F4F1EA] flex flex-col items-center">
               <div class="flex items-center gap-1">
@@ -1313,6 +1330,22 @@
 
         <!-- Dictionary Results List -->
         <div id="dict-results-list" class="flex-1 overflow-y-auto ios-scroll hide-scrollbar space-y-2 pb-2"></div>
+      </div>
+
+      <!-- SUBTLE 1-TIME IPHONE SAFARI FULLSCREEN PWA INSTALL TIP -->
+      <div id="ios-pwa-banner" class="hidden absolute top-[calc(var(--safe-top)+4.4rem)] inset-x-4 z-40">
+        <div class="rounded-2xl bg-[#1D2421]/95 text-[#F4F1EA] px-3.5 py-2.5 shadow-xl border border-white/10 flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-[#C9433B] text-[#F4F1EA] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0-12 4 4m-4-4-4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke-linecap="round"/></svg>
+            </span>
+            <div class="text-[11px] leading-snug">
+              <div class="font-semibold">Dùng toàn màn hình như App</div>
+              <div class="text-[#B8C7C0] text-[10px]">Chạm <b>Chia sẻ</b> → <b>Thêm vào Màn hình chính</b></div>
+            </div>
+          </div>
+          <button onclick="dismissIosPwaBanner()" class="ios-press w-6 h-6 rounded-full bg-white/12 text-[#F4F1EA] text-[10px] font-semibold flex items-center justify-center shrink-0" aria-label="Đóng">✕</button>
+        </div>
       </div>
 
       <!-- KIỂU B + BỘ 02: THANH ĐIỀU HƯỚNG ICON NÉT BÚT CỌ THANH ĐẬM -->
@@ -3307,6 +3340,22 @@
       if (tabName === 'dict') runDictSearch();
     }
 
+    function dismissIosPwaBanner() {
+      const b = document.getElementById('ios-pwa-banner');
+      if (b) b.classList.add('hidden');
+      try { localStorage.setItem('jz_ios_pwa_tip_dismissed', '1'); } catch (_) {}
+    }
+
+    function maybeShowIosPwaBanner() {
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      const isNativeWrapper = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jiangziNative);
+      if (!isIOS || isStandalone || isNativeWrapper) return;
+      try { if (localStorage.getItem('jz_ios_pwa_tip_dismissed') === '1') return; } catch (_) {}
+      const b = document.getElementById('ios-pwa-banner');
+      if (b) b.classList.remove('hidden');
+    }
+
     function openDailyQuestsSheet() {
       const m = document.getElementById('daily-quests-modal');
       if (m) m.classList.remove('hidden');
@@ -3610,6 +3659,7 @@
       if (shopDescShort) shopDescShort.innerText = `${streakFreezes}/3 Ngọc`;
       const sbSub = document.getElementById('home-sb-sub');
       if (sbSub) sbSub.innerText = meta.name;
+      maybeShowIosPwaBanner();
 
       // Real SRS Due Status & Tomorrow Hook
       const { dueNow, dueSoonCount } = getSrsStats();
@@ -5209,10 +5259,11 @@
       if (wrapper) wrapper.setAttribute('data-theme', userTheme);
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) {
-        const colors = { glass: '#F4F1EA', classic: '#F4F6F9', paper: '#F5EFE0', dark: '#121413' };
-        metaTheme.setAttribute('content', colors[userTheme]);
-      }
+      const colors = { glass: '#F4F1EA', classic: '#F4F6F9', paper: '#F5EFE0', dark: '#121413' };
+      const bgHex = colors[userTheme] || '#F4F1EA';
+      if (metaTheme) metaTheme.setAttribute('content', bgHex);
+      document.documentElement.style.backgroundColor = bgHex;
+      document.body.style.backgroundColor = bgHex;
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jiangziNative) {
         window.webkit.messageHandlers.jiangziNative.postMessage({ type: 'theme', theme: userTheme });
       }

@@ -57,8 +57,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v3.0.0 >/dev/null 2>&1; then
-            gh release upload v3.0.0 JiangZi.apk --clobber
+          if gh release view v3.0.1 >/dev/null 2>&1; then
+            gh release upload v3.0.1 JiangZi.apk --clobber
           else
-            gh release create v3.0.0 JiangZi.apk --title "JiangZi v3.0.0 — Núi Thủy Mặc (Giao Diện Mới + Icon Bút Cọ + Đường Mực 25 Bài)" --notes "Bản đại nâng cấp JiangZi v3.0.0: Lột xác toàn bộ sang phong cách Núi Thủy Mặc & Giấy Tuyên (#F4F1EA), tranh nền trung tính dịu mắt, đường mòn chữ S cuộn xem trước 25 bài học, bộ icon Nét Bút Cọ Thanh Đậm đồng bộ toàn app, font Inter không chân êm mắt và sửa triệt để lỗi treo khi mở Ví dụ."
+            gh release create v3.0.1 JiangZi.apk --title "JiangZi v3.0.1 — iPhone Fullscreen Edge-to-Edge & Núi Thủy Mặc" --notes "Vá triệt để lỗi hở khoảng trống trên/dưới trên iPhone Safari & PWA (position: fixed inset-0 + black-translucent + safe-area), bổ sung thanh gợi ý 1 chạm cài PWA toàn màn hình trên Safari iOS."
           fi
