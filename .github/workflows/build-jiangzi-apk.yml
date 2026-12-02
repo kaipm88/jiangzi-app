@@ -57,8 +57,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v3.0.2 >/dev/null 2>&1; then
-            gh release upload v3.0.2 JiangZi.apk --clobber
+          if gh release view v3.0.3 >/dev/null 2>&1; then
+            gh release upload v3.0.3 JiangZi.apk --clobber
           else
-            gh release create v3.0.2 JiangZi.apk --title "JiangZi v3.0.2 — iPhone 100% Fullscreen Edge-to-Edge & Version Check" --notes "Vá triệt để viền trống đáy trên iPhone PWA (100lvh + nền chân núi liền mạch + Network-First HTML Service Worker), bổ sung mục hiển thị Phiên bản & nút Cập nhật mới trong Cài đặt."
+            gh release create v3.0.3 JiangZi.apk --title "JiangZi v3.0.3 — Full 100% Backup Code (SRS + Ngọc + Mực)" --notes "Nâng cấp mã sao lưu JZ1- gói trọn 100% dữ liệu học (Chữ thuộc, Lịch ôn SRS, Ngọc Hộ Mệnh, Màu mực đã mở khóa, Streak & cài đặt âm thanh) để chuyển máy trong 10 giây."
           fi

@@ -1,5 +1,5 @@
 // JiangZi v3.0.2 Offline Service Worker (Network-First HTML + Instant Offline Assets)
-const CACHE_NAME = 'jiangzi-mobile-v3.0.2';
+const CACHE_NAME = 'jiangzi-mobile-v3.0.3';
 const CORE_ASSETS = [
   './',
   './index.html',

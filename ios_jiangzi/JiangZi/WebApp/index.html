@@ -1988,7 +1988,7 @@
             <div class="px-3.5 py-3 flex items-center justify-between">
               <div>
                 <div class="text-xs font-semibold text-[#1D2421]">Phiên bản ứng dụng</div>
-                <div id="app-version-label" class="text-[10px] font-medium text-[#6B726E] tabular-nums">JiangZi v3.0.2 • Núi Thủy Mặc</div>
+                <div id="app-version-label" class="text-[10px] font-medium text-[#6B726E] tabular-nums">JiangZi v3.0.3 • Núi Thủy Mặc</div>
               </div>
               <button onclick="forceRefreshAppVersion()" class="ios-press px-3 py-1.5 rounded-xl bg-[#1D2421]/8 text-[#1D2421] text-[11px] font-semibold">
                 Cập nhật mới
@@ -3356,7 +3356,7 @@
       if (tabName === 'dict') runDictSearch();
     }
 
-    const JIANGZI_VERSION = 'v3.0.2';
+    const JIANGZI_VERSION = 'v3.0.3';
 
     async function forceRefreshAppVersion() {
       try {
@@ -5660,7 +5660,7 @@
 
     function exportBackupCode() {
       const payload = {
-        v: 1,
+        v: 2,
         name: userName,
         av: userAvatarIdx,
         th: userTheme,
@@ -5669,6 +5669,13 @@
         xp: userXP,
         st: userStreak,
         bs: bestStreak,
+        lsd: localStorage.getItem('hm_last_study_date') || '',
+        frz: streakFreezes,
+        inks: [...unlockedInks],
+        aink: activeInk,
+        srs: srsDB,
+        sp: soundPack,
+        amb: ambientEnabled ? 1 : 0,
         ln: [...learnedChars],
         ms: [...mistakeChars],
         wk: [...weeklyActiveDays]
@@ -5676,7 +5683,7 @@
       const code = 'JZ1-' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).then(() => {
-          showDynamicIsland('📋 Đã chép mã sao lưu vào bộ nhớ tạm!', 'bg-[#34C759]');
+          showDynamicIsland('Đã chép mã sao lưu đầy đủ 100%!', 'bg-[#2F5D50]');
         }).catch(() => {
           prompt('Sao chép mã sao lưu JiangZi dưới đây:', code);
         });
@@ -5707,13 +5714,21 @@
         if (typeof d.xp === 'number') { userXP = d.xp; localStorage.setItem('hm_xp', String(userXP)); }
         if (typeof d.st === 'number') { userStreak = d.st; localStorage.setItem('hm_streak', String(userStreak)); }
         if (typeof d.bs === 'number') { bestStreak = d.bs; localStorage.setItem('hm_best_streak', String(bestStreak)); }
+        if (typeof d.lsd === 'string' && d.lsd) { localStorage.setItem('hm_last_study_date', d.lsd); }
+        if (typeof d.frz === 'number') { streakFreezes = d.frz; localStorage.setItem('hm_streak_freezes', String(streakFreezes)); }
+        if (Array.isArray(d.inks)) { unlockedInks = new Set(d.inks); localStorage.setItem('hm_unlocked_inks', JSON.stringify([...unlockedInks])); }
+        if (typeof d.aink === 'string' && d.aink) { activeInk = d.aink; localStorage.setItem('hm_active_ink', activeInk); }
+        if (d.srs && typeof d.srs === 'object') { srsDB = d.srs; localStorage.setItem('hm_srs_db', JSON.stringify(srsDB)); }
+        if (typeof d.sp === 'string' && d.sp) { soundPack = d.sp; localStorage.setItem('hm_sound_pack', soundPack); }
+        if (typeof d.amb === 'number') { ambientEnabled = d.amb === 1; localStorage.setItem('hm_ambient', ambientEnabled ? '1' : '0'); }
         if (Array.isArray(d.ln)) { learnedChars = new Set(d.ln); localStorage.setItem('hm_learned', JSON.stringify(d.ln)); }
         if (Array.isArray(d.ms)) { mistakeChars = new Set(d.ms); localStorage.setItem('hm_mistakes', JSON.stringify(d.ms)); }
         if (Array.isArray(d.wk)) { weeklyActiveDays = new Set(d.wk); localStorage.setItem('hm_week_days', JSON.stringify(d.wk)); }
         document.getElementById('import-backup-box').classList.add('hidden');
         document.getElementById('import-code-input').value = '';
         refreshAccountUI();
-        showDynamicIsland('✓ Khôi phục tiến độ thành công!', 'bg-[#34C759]');
+        renderHomeDashboard();
+        showDynamicIsland('Khôi phục trọn bộ tiến độ, SRS & Mực thành công!', 'bg-[#2F5D50]');
       } catch (e) {
         showDynamicIsland('Không đọc được mã sao lưu!', 'bg-rose-500');
       }
