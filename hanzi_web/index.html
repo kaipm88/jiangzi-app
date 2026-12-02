@@ -542,24 +542,29 @@
     #font-seg-pill, #acc-seg-pill { width: calc((100% - 6px) / 2); }
 
     html, body {
-      background-color: #F4F1EA;
+      background: linear-gradient(180deg, #F4F1EA 0%, #F4F1EA 55%, #1B2521 55%, #1B2521 100%);
     }
     html.is-mobile-app,
     html.is-mobile-app body {
       margin: 0 !important;
       padding: 0 !important;
       width: 100% !important;
-      height: 100% !important;
+      height: 100vh !important;
+      height: 100lvh !important;
       overflow: hidden !important;
       overscroll-behavior: none;
     }
     html.is-mobile-app #app-wrapper {
       position: fixed !important;
-      inset: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
       width: 100% !important;
-      height: 100% !important;
+      height: 100vh !important;
+      height: 100lvh !important;
       max-width: 100% !important;
-      max-height: 100% !important;
+      max-height: none !important;
       border: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -1979,6 +1984,17 @@
               </div>
             </div>
 
+            <!-- Row 6: App Version & Force Update Check -->
+            <div class="px-3.5 py-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-[#1D2421]">Phiên bản ứng dụng</div>
+                <div id="app-version-label" class="text-[10px] font-medium text-[#6B726E] tabular-nums">JiangZi v3.0.2 • Núi Thủy Mặc</div>
+              </div>
+              <button onclick="forceRefreshAppVersion()" class="ios-press px-3 py-1.5 rounded-xl bg-[#1D2421]/8 text-[#1D2421] text-[11px] font-semibold">
+                Cập nhật mới
+              </button>
+            </div>
+
           </div>
         </div>
 
@@ -3338,6 +3354,23 @@
       if (tabName === 'pinyin') renderPinyinContent();
       if (tabName === 'library') renderHskLibrary();
       if (tabName === 'dict') runDictSearch();
+    }
+
+    const JIANGZI_VERSION = 'v3.0.2';
+
+    async function forceRefreshAppVersion() {
+      try {
+        showDynamicIsland('Đang kiểm tra bản cập nhật mới nhất...', 'bg-[#2F5D50]');
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) { try { await r.update(); await r.unregister(); } catch (_) {} }
+        }
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (_) {}
+      window.location.replace(window.location.pathname + '?v=' + Date.now());
     }
 
     function dismissIosPwaBanner() {
@@ -5262,8 +5295,13 @@
       const colors = { glass: '#F4F1EA', classic: '#F4F6F9', paper: '#F5EFE0', dark: '#121413' };
       const bgHex = colors[userTheme] || '#F4F1EA';
       if (metaTheme) metaTheme.setAttribute('content', bgHex);
-      document.documentElement.style.backgroundColor = bgHex;
-      document.body.style.backgroundColor = bgHex;
+      if (userTheme === 'glass') {
+        document.documentElement.style.background = 'linear-gradient(180deg, #F4F1EA 0%, #F4F1EA 55%, #1B2521 55%, #1B2521 100%)';
+        document.body.style.background = 'linear-gradient(180deg, #F4F1EA 0%, #F4F1EA 55%, #1B2521 55%, #1B2521 100%)';
+      } else {
+        document.documentElement.style.background = bgHex;
+        document.body.style.background = bgHex;
+      }
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.jiangziNative) {
         window.webkit.messageHandlers.jiangziNative.postMessage({ type: 'theme', theme: userTheme });
       }

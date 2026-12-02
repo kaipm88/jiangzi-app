@@ -1,5 +1,5 @@
-// JiangZi v3.0 Offline Service Worker (Núi Thủy Mặc Edition)
-const CACHE_NAME = 'jiangzi-mobile-v3.0.1';
+// JiangZi v3.0.2 Offline Service Worker (Network-First HTML + Instant Offline Assets)
+const CACHE_NAME = 'jiangzi-mobile-v3.0.2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -46,6 +46,23 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('gstatic.com');
 
   if (url.origin === self.location.origin || isCacheableRemote) {
+    const isHtmlDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+    if (isHtmlDoc) {
+      // Network-First for HTML so iPhone/Web users ALWAYS get the newest version when online, with offline fallback!
+      event.respondWith(
+        fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => caches.match(req))
+      );
+      return;
+    }
+
     event.respondWith(
       caches.match(req).then((cached) => {
         const networkFetch = fetch(req)

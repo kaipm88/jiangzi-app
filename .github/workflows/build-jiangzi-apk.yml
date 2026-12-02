@@ -57,8 +57,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v3.0.1 >/dev/null 2>&1; then
-            gh release upload v3.0.1 JiangZi.apk --clobber
+          if gh release view v3.0.2 >/dev/null 2>&1; then
+            gh release upload v3.0.2 JiangZi.apk --clobber
           else
-            gh release create v3.0.1 JiangZi.apk --title "JiangZi v3.0.1 — iPhone Fullscreen Edge-to-Edge & Núi Thủy Mặc" --notes "Vá triệt để lỗi hở khoảng trống trên/dưới trên iPhone Safari & PWA (position: fixed inset-0 + black-translucent + safe-area), bổ sung thanh gợi ý 1 chạm cài PWA toàn màn hình trên Safari iOS."
+            gh release create v3.0.2 JiangZi.apk --title "JiangZi v3.0.2 — iPhone 100% Fullscreen Edge-to-Edge & Version Check" --notes "Vá triệt để viền trống đáy trên iPhone PWA (100lvh + nền chân núi liền mạch + Network-First HTML Service Worker), bổ sung mục hiển thị Phiên bản & nút Cập nhật mới trong Cài đặt."
           fi
